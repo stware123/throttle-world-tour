@@ -95880,10 +95880,12 @@ registerProcessor('engine-proc', EngineProc);`,
   }
   var D0 = (s, e, t) => "#" + new c1(s).lerp(new c1(e), t).getHexString();
   // a daytime environment turned to a moonlit night: dark sky with stars, a dim blue moon, black distance
-  function darkEnv(s) {
-    const n = JSON.parse(JSON.stringify(s));
-    Object.assign(n.sky, { zenith: "#020409", horizon: "#121828", ground: "#040508", sun: "#c8d4ff", sunElev: 34, clouds: Math.min(0.2, n.sky.clouds || 0.1), cloudCol: "#2a2f3c", cloudShade: "#08090d", night: !0 });
-    Object.assign(n, { night: !0, dark: !0, exposure: 0.95, sunI: 0.42, hemiSky: "#3a4668", hemiGround: "#0d0b0a", hemiI: 0.26, fog: Math.max(n.fog || 0, 9e-4), bloom: [0.45, 0.45, 0.82], floodlit: !1 });
+  function darkEnv(s, wx) {
+    const n = JSON.parse(JSON.stringify(s)), murk = wx === "rain" || wx === "fog" || wx === "snow";
+    // clear nights show the stars; rain, fog and snow cloud them over
+    Object.assign(n.sky, { zenith: murk ? "#06070b" : "#020409", horizon: murk ? "#15181f" : "#121828", ground: "#040508", sun: "#c8d4ff", sunElev: 34,
+      clouds: murk ? 1 : Math.min(0.2, n.sky.clouds || 0.1), cloudCol: murk ? "#1a1d24" : "#2a2f3c", cloudShade: "#07080b", night: !0 });
+    Object.assign(n, { night: !0, dark: !0, exposure: 0.95, sunI: murk ? 0.2 : 0.42, hemiSky: "#3a4668", hemiGround: "#0d0b0a", hemiI: 0.26, fog: Math.max(n.fog || 0, 9e-4), bloom: [0.45, 0.45, 0.82], floodlit: !1 });
     return n;
   }
   // headlights: a glowing lamp and a faint beam on every bike, real spotlights for yours and the nearest rivals
@@ -102852,7 +102854,7 @@ registerProcessor('engine-proc', EngineProc);`,
     QT();
     let t = $1[s],
       n = e ? "clear" : T4,
-      i = t.dark ? darkEnv(ap(K5[t.env], n)) : ap(K5[t.env], n),
+      i = t.dark ? darkEnv(ap(K5[t.env], n), n) : ap(K5[t.env], n),
       r = e1.settings.quality;
     ((H2 = new z5()),
       (S4.toneMappingExposure = i.exposure),
@@ -105358,6 +105360,29 @@ registerProcessor('engine-proc', EngineProc);`,
     }
     return r[i];
   }
+  // From 8 Dec 2026 the rotation includes the night rides: every track except the full TT course once per round, in a
+  // shuffled order (the same for everyone). Round one puts the tracks of the last two weeks at the back, and a night ride
+  // never follows its daytime twin (or the other way round).
+  const DAILY2 = $1.map((s, e) => e).filter((s) => $1[s].id !== "iomtt"), DAILY2_FROM = Math.floor(Date.UTC(2026, 11, 8) / 864e5);
+  const twinOf = (i) => { const t = $1[i]; return t.nightOf || ($1.find((x) => x.nightOf === t.id) || {}).id || null; };
+  function dailyRound(c) {
+    const rnd = m2((Math.imul(c + 101, 2654435761) ^ 1540483477) >>> 0), a = DAILY2.slice();
+    for (let n = a.length - 1; n > 0; n--) { const i = Math.floor(rnd() * (n + 1)); [a[n], a[i]] = [a[i], a[n]]; }
+    let out = a;
+    if (c === 0) {
+      const recent = new Set();
+      for (let d = 1; d <= 14; d++) recent.add(PS(new Date((DAILY2_FROM - d) * 864e5 + 432e5)));
+      out = a.filter((i) => !recent.has(i)).concat(a.filter((i) => recent.has(i)));
+    }
+    for (let k = 1; k < out.length - 1; k++) if (twinOf(out[k]) === $1[out[k - 1]].id) [out[k], out[k + 1]] = [out[k + 1], out[k]];
+    return out;
+  }
+  function dailyTrack2(s) {
+    const n = DAILY2.length, day = Math.floor(Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate()) / 864e5) - DAILY2_FROM;
+    const c = Math.floor(day / n), k = day - c * n, a = dailyRound(c);
+    if (c > 0) { const prev = dailyRound(c - 1)[n - 1]; if (a[0] === prev || twinOf(a[0]) === $1[prev].id) [a[0], a[1]] = [a[1], a[0]]; }
+    return a[k];
+  }
   function X4() {
     let s = new Date(),
       e = "daily-" + s.toISOString().slice(0, 10).replace(/-/g, "");
@@ -105369,7 +105394,7 @@ registerProcessor('engine-proc', EngineProc);`,
     if (e < "daily-20261124") {
       let c = $1.map((h, d) => d).filter((h) => !$1[h].course);
       i = c[Math.floor(n() * c.length)];
-    } else i = PS(s);
+    } else i = e < "daily-20261208" ? PS(s) : dailyTrack2(s);
     let r = $1[i],
       o = t6[r.bike][Math.floor(n() * t6[r.bike].length)],
       a = n(),
