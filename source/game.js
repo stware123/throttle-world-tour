@@ -94857,6 +94857,12 @@ void main() {
           let r = e.psi * i;
           // off-road tape doesn't throw you off: it drags you back along the edge
           if (this.world.tapeEdge) {
+            // a hard hit still puts you down: flying into it off a jump, or riding into it square at speed.
+            // A glancing touch just drags you back along the edge.
+            if (e.ghost <= 0 && ((e.air && e.v > 9) || (r > 0.38 && e.v > 13) || (r > 0.6 && e.v > 8))) {
+              this.crash(e, "wall");
+              return;
+            }
             (r > 0 && (e.psi -= i * r * 0.95), (e.v *= Math.exp(-(r > 0.2 ? 2.6 : 1.2) * n)), (e.scrape = 0));   // no sparks or metal scrape off tape
             return;
           }
