@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SUPER THROTTLE WORLD</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0d12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="STW">
+<meta name="application-name" content="STW">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme:dark; --red:#e01d2d; --gold:#f2c200; --ink:#0b0d12; --panel:rgba(10,12,18,0.78); --line:rgba(255,255,255,0.12); }
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body { width:100%; height:100%; overflow:hidden; background:#000; color:#fff; font-family:'Rajdhani', 'Segoe UI', Arial, sans-serif; user-select:none; }
+#c { position:fixed; inset:0; width:100%; height:100%; display:block; }
+.hidden { display:none !important; }
+.screen { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; z-index:10; }
+.disp { font-family:'Russo One', 'Arial Black', Arial, sans-serif; letter-spacing:0.02em; }
+.btn { font-family:'Russo One', Arial, sans-serif; font-size:20px; letter-spacing:0.06em; color:#fff; background:rgba(255,255,255,0.08); border:1px solid var(--line); padding:14px 30px; min-width:260px; cursor:pointer; transform:skewX(-10deg); transition:all .15s; text-transform:uppercase; outline:none; }
+.btn > span { display:inline-block; transform:skewX(10deg); }
+.btn:hover, .btn:focus { background:var(--red); border-color:var(--red); box-shadow:0 0 30px rgba(224,29,45,0.5); }
+.btn.primary { background:var(--red); border-color:var(--red); }
+.btn.primary:hover, .btn.primary:focus { background:#ff2e3f; }
+.btn.small { min-width:0; padding:10px 18px; font-size:15px; }
+.btn.locked { opacity:0.35; pointer-events:none; }
+/* title */
+#title { background:linear-gradient(90deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.35) 45%, rgba(0,0,0,0) 70%); align-items:flex-start; padding-left:7vw; }
+.logo { font-size:clamp(46px, 7.5vw, 112px); line-height:0.9; font-style:italic; text-shadow:0 6px 30px rgba(0,0,0,0.6); }
+.logo .t0 { display:block; font-size:0.34em; color:var(--red); letter-spacing:0.32em; margin-bottom:6px; }
+.logo .t1 { color:#fff; display:block; }
+.logo .t2 { display:block; font-size:0.42em; color:var(--gold); letter-spacing:0.28em; margin-top:10px; }
+.logo .bar { display:block; height:6px; width:62%; background:linear-gradient(90deg,var(--red),transparent); margin:18px 0 34px; }
+.menu { display:flex; flex-direction:column; gap:12px; }
+.foot { margin-top:18px; opacity:0.6; font-size:13px; letter-spacing:0.08em; max-width:min(560px, 86vw); }
+#title { overflow-y:auto; justify-content:safe center; padding-top:16px; padding-bottom:16px; }
+.menurow + .menurow { margin-top:0; }
+#title .menurow { width:100%; } #title .menurow .btn { letter-spacing:0.02em; font-size:12px; text-overflow:clip; padding-left:4px; padding-right:4px; }
+@media (max-height:760px) { .menu { gap:7px; } #title .btn:not(.small) { padding-top:8px; padding-bottom:8px; } .logo .bar { margin:10px 0 16px; } }
+@media (max-height:560px) { #title .menu { display:grid; grid-template-columns:repeat(2, minmax(0, 210px)); gap:6px 10px; } #title .menurow { width:auto; grid-column:1 / -1; } }
+/* panels */
+.panel { background:var(--panel); border:1px solid var(--line); backdrop-filter:blur(10px); padding:30px 36px; max-width:min(1180px, 94vw); max-height:92vh; overflow:auto; box-shadow:0 30px 80px rgba(0,0,0,0.6); }
+.ptitle { font-size:34px; font-style:italic; margin-bottom:6px; }
+.psub { opacity:0.7; font-size:17px; margin-bottom:20px; letter-spacing:0.05em; }
+.row { display:flex; gap:12px; flex-wrap:wrap; margin-top:22px; }
+#career { background:rgba(0,0,0,0.45); }
+#cardGrid { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; }
+@media (max-width:1100px){ #cardGrid { grid-template-columns:repeat(2,1fr);} }
+.card { background:rgba(255,255,255,0.05); border:1px solid var(--line); color:#fff; text-align:left; cursor:pointer; font-family:inherit; transition:transform .15s, border-color .15s, box-shadow .15s; outline:none; overflow:hidden; }
+.card canvas { width:100%; display:block; aspect-ratio:2/1; }
+.card:hover, .card:focus { transform:translateY(-4px); border-color:var(--red); box-shadow:0 10px 30px rgba(224,29,45,0.35); }
+.card.locked { cursor:default; filter:grayscale(1) brightness(0.55); }
+.card.locked:hover { transform:none; border-color:var(--line); box-shadow:none; }
+.cinfo { padding:10px 12px 12px; }
+.cnum { font-size:12px; letter-spacing:0.2em; opacity:0.6; }
+.cname { font-family:'Russo One', Arial; font-size:17px; margin:3px 0 8px; }
+.cmeta { display:flex; justify-content:space-between; align-items:center; font-size:14px; }
+.tag { font-size:11px; padding:2px 7px; letter-spacing:0.12em; font-weight:700; }
+.tag.road { background:#1f6fe0; } .tag.scrambler { background:#c86a1a; } .tag.mx { background:#18a34a; }
+.stars { color:var(--gold); letter-spacing:2px; }
+.cbest { font-size:14px; opacity:0.8; margin-top:6px; min-height:18px; }
+/* track info */
+.ti { display:grid; grid-template-columns:420px 1fr; gap:30px; }
+@media (max-width:900px){ .ti { grid-template-columns:1fr; } }
+#tiThumb { width:100%; border:1px solid var(--line); }
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:10px 20px; margin:16px 0; font-size:17px; }
+.stats b { display:block; font-size:12px; letter-spacing:0.18em; opacity:0.55; font-weight:600; }
+.haz { display:inline-block; background:rgba(242,194,0,0.15); border:1px solid rgba(242,194,0,0.5); color:#ffd84a; padding:3px 10px; margin:0 6px 6px 0; font-size:14px; font-weight:600; }
+.tip { margin-top:12px; padding:10px 14px; border-left:3px solid var(--red); background:rgba(255,255,255,0.05); font-size:16px; }
+/* HUD */
+#hud { position:fixed; inset:0; pointer-events:none; z-index:5; font-family:'Russo One', Arial, sans-serif; }
+.hbox { position:absolute; text-shadow:0 2px 8px rgba(0,0,0,0.7); }
+#hPos { top:18px; left:24px; }
+#posNum { font-size:84px; font-style:italic; line-height:1; }
+#posSuf { font-size:30px; vertical-align:top; margin-left:2px; }
+#posOf { font-size:24px; opacity:0.7; }
+#hLap { top:24px; left:50%; transform:translateX(-50%); text-align:center; background:rgba(0,0,0,0.45); padding:6px 22px; transform:translateX(-50%) skewX(-10deg); }
+#hLap .l { font-size:13px; letter-spacing:0.2em; opacity:0.7; } #lapVal { font-size:30px; }
+#hTime { top:110px; left:28px; font-size:18px; line-height:1.5; }
+#hTime span { opacity:0.6; font-size:13px; letter-spacing:0.15em; display:inline-block; width:52px; }
+#standings { position:absolute; top:175px; left:24px; font-family:'Rajdhani', Arial; font-size:16px; font-weight:600; }
+#standings div { background:rgba(0,0,0,0.42); margin-bottom:2px; padding:2px 10px 2px 4px; width:170px; display:flex; align-items:center; }
+#standings div.me { background:rgba(224,29,45,0.85); }
+#standings .sp { width:22px; text-align:center; font-family:'Russo One'; }
+.sw { display:inline-block; width:4px; height:14px; margin-right:8px; vertical-align:middle; }
+#minimap { position:absolute; top:16px; right:16px; width:200px; height:200px; background:rgba(0,0,0,0.35); border-radius:50%; border:2px solid rgba(255,255,255,0.15); }
+#hSpeed { right:34px; bottom:30px; text-align:right; }
+#spdVal { font-size:96px; font-style:italic; line-height:0.9; }
+#spdUnit { font-size:18px; opacity:0.7; margin-left:6px; }
+#gearBox { display:inline-block; font-size:34px; background:var(--red); padding:2px 14px; margin-right:14px; transform:skewX(-10deg); vertical-align:bottom; }
+#rpmWrap { width:300px; height:10px; background:rgba(255,255,255,0.15); margin-top:10px; margin-left:auto; transform:skewX(-20deg); }
+#rpmBar { height:100%; width:0; background:linear-gradient(90deg,#2ad06a,#f2c200 70%,#ff3030); }
+#rpmBar.red { box-shadow:0 0 16px #ff3030; }
+#hazard { position:absolute; top:120px; left:50%; transform:translateX(-50%) scale(0.9); background:rgba(242,170,0,0.92); color:#111; padding:8px 22px; font-size:20px; opacity:0; transition:all .2s; }
+#hazard.show { opacity:1; transform:translateX(-50%) scale(1); }
+#hazard.near { background:#ff2d2d; color:#fff; animation:pulse .5s infinite alternate; }
+@keyframes pulse { to { transform:translateX(-50%) scale(1.08); } }
+.msg { position:fixed; top:36%; left:0; right:0; text-align:center; font-family:'Russo One'; font-size:64px; font-style:italic; opacity:0; transition:opacity .2s, transform .2s; transform:scale(0.8); pointer-events:none; text-shadow:0 4px 30px rgba(0,0,0,0.8); z-index:6; }
+.msg.show { opacity:1; transform:scale(1); }
+.msg.count { font-size:160px; color:var(--gold); }
+.msg.go { font-size:160px; color:#2ad06a; }
+.msg.crash { color:#ff4040; }
+.msg.final { color:var(--gold); }
+#toast { position:fixed; bottom:34%; left:50%; transform:translateX(-50%); font-family:'Russo One'; font-size:26px; color:#fff; background:rgba(0,0,0,0.5); padding:8px 22px; opacity:0; transition:opacity .25s; z-index:7; pointer-events:none; }
+#toast.show { opacity:1; }
+/* race notices: a feed down the right-hand side under the map, clear of the track ahead */
+#feed { position:fixed; top:228px; right:16px; width:300px; display:flex; flex-direction:column; align-items:flex-end; gap:6px; z-index:7; pointer-events:none; }
+#feed .fi { font-family:'Rajdhani', Arial, sans-serif; font-weight:700; font-size:17px; line-height:1.2; color:#fff; background:rgba(8,10,16,0.62); border-right:3px solid var(--gold); padding:5px 12px; text-align:right; opacity:0; transform:translateX(24px); transition:opacity .25s, transform .25s; }
+#feed .fi.in { opacity:1; transform:none; }
+#feed .fi.crash { border-right-color:#ff4040; }
+.msg.top { top:140px; font-size:44px; }
+#ghostNote { position:absolute; bottom:40px; left:50%; transform:translateX(-50%); font-family:'Rajdhani'; font-size:18px; opacity:0; transition:opacity .3s; }
+#ghostNote.show { opacity:0.85; }
+#keysHint { position:absolute; left:24px; bottom:20px; font-family:'Rajdhani'; font-size:14px; opacity:0.55; line-height:1.4; }
+/* results */
+table { border-collapse:collapse; width:100%; font-size:19px; margin-top:10px; }
+td { padding:7px 12px; border-bottom:1px solid var(--line); }
+tr.me td { background:rgba(224,29,45,0.6); }
+td:first-child { font-family:'Russo One'; width:40px; text-align:center; }
+#resNote { margin-top:14px; font-size:20px; color:var(--gold); min-height:24px; }
+/* settings */
+.set { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:12px 0; border-bottom:1px solid var(--line); font-size:19px; }
+.opts { display:flex; gap:6px; }
+.opt { font-family:'Rajdhani'; font-weight:700; font-size:16px; color:#fff; background:rgba(255,255,255,0.08); border:1px solid var(--line); padding:6px 14px; cursor:pointer; }
+.opt.on { background:var(--red); border-color:var(--red); }
+input[type=range] { width:200px; accent-color:var(--red); }
+.keys { display:grid; grid-template-columns:auto 1fr auto 1fr; gap:10px 18px; font-size:18px; align-items:center; }
+kbd { font-family:'Russo One'; font-size:13px; background:rgba(255,255,255,0.12); border:1px solid var(--line); padding:3px 8px; margin-right:3px; }
+/* corner names + menu row */
+.menurow { display:flex; gap:10px; width:260px; } .menurow .btn { min-width:0; flex:1 1 0; overflow:hidden; white-space:nowrap; padding-left:8px; padding-right:8px; }
+#corner { position:absolute; top:96px; left:50%; transform:translateX(-50%); font-family:'Rajdhani', Arial; font-size:18px; letter-spacing:0.06em; background:rgba(0,0,0,0.4); padding:3px 16px; opacity:0; transition:opacity .25s; white-space:nowrap; }
+#corner b { font-family:'Russo One', Arial; font-weight:400; text-transform:uppercase; margin-right:8px; }
+#corner.show { opacity:0.92; }
+#corner.pace { display:flex; align-items:center; gap:8px; padding:3px 14px 3px 6px; border-radius:22px; background:rgba(0,0,0,0.32); opacity:0; }
+#corner.pace.show { opacity:0.8; }
+#corner.pace.near { opacity:0.95; background:rgba(0,0,0,0.45); }
+#corner.pace canvas { width:36px; height:36px; margin:-4px 0; }
+#corner.pace .pn b { margin-right:0; }
+#corner.pace em { font-style:normal; opacity:0.75; font-family:'Russo One', Arial; font-size:0.85em; }
+#corner.pace i { font-style:normal; opacity:0.75; }
+#corner.pace .pd { opacity:0.8; min-width:44px; text-align:right; }
+.credits { margin-top:12px; font-size:12px; opacity:0.55; line-height:1.4; }
+/* time trial */
+#ttBox { display:none; top:18px; left:24px; }
+body.tt #ttBox { display:block; } body.tt #hPos, body.tt #standings { display:none; }
+body.tt #hTime { top:150px; }
+#ttBox .l { font-size:14px; letter-spacing:0.2em; color:var(--gold); }
+#ttDelta { font-size:44px; font-style:italic; min-height:50px; }
+#ttDelta.fast { color:#36e07a; } #ttDelta.slow { color:#ff5050; }
+#ttBox .sm { font-family:'Rajdhani'; font-size:16px; } #ttBox .sm span { opacity:0.6; margin-right:8px; letter-spacing:0.15em; font-size:13px; }
+.dim { opacity:0.6; }
+.bigtime { font-size:56px; font-style:italic; color:var(--gold); line-height:1.1; font-variant-numeric:tabular-nums; }
+.laps { display:flex; flex-wrap:wrap; gap:8px 18px; margin:6px 0 12px; font-size:17px; font-variant-numeric:tabular-nums; }
+.laps .bestlap { color:#36e07a; font-weight:700; }
+.namerow { margin:8px 0 12px; } .namerow label { display:block; font-size:13px; letter-spacing:0.12em; opacity:0.7; margin-bottom:6px; text-transform:uppercase; }
+.namerow > div { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+#ttName { font-family:'Russo One', Arial; font-size:20px; background:rgba(255,255,255,0.08); border:1px solid var(--line); color:#fff; padding:9px 12px; width:220px; text-transform:uppercase; outline:none; }
+#ttName:focus { border-color:var(--red); }
+table.board td.num { font-variant-numeric:tabular-nums; } table.board .gold { color:var(--gold); }
+table.board tr.th td { font-family:'Rajdhani'; font-size:12px; letter-spacing:0.16em; opacity:0.55; text-transform:uppercase; border-bottom:1px solid var(--line); }
+table.board td.empty { text-align:left; font-family:'Rajdhani'; opacity:0.7; padding:18px 12px; width:auto; }
+.bnav { display:flex; align-items:center; gap:16px; margin:6px 0 10px; } .bnav > div { flex:1; min-width:0; text-align:center; }
+#tiBoard { margin:0 0 12px; } #tiBoard .lbl { display:block; font-size:12px; letter-spacing:0.18em; opacity:0.55; margin-bottom:4px; }
+#tiBoard .mini { display:grid; grid-template-columns:24px 1fr auto; gap:8px; font-size:16px; font-variant-numeric:tabular-nums; }
+@media (max-height:520px) { #corner { top:44px; font-size:13px; } #ttDelta { font-size:30px; min-height:34px; } #ttBox { top:8px; left:14px; } body.tt #hTime { top:104px; } .bigtime { font-size:38px; } }
+/* traction light */
+#tcLight { display:inline-block; margin-top:6px; font-family:'Russo One', Arial; font-size:13px; padding:2px 8px; border:1px solid rgba(242,194,0,0.35); color:rgba(242,194,0,0.35); letter-spacing:0.1em; }
+#tyreHud { display:inline-flex; gap:8px; margin:6px 10px 0 0; vertical-align:top; font-size:11px; }
+#tyreHud .ty { display:inline-flex; align-items:center; gap:4px; } #tyreHud i { width:9px; height:18px; border-radius:4px; background:#36e07a; box-shadow:0 0 6px currentColor; display:inline-block; }
+#tyreHud b { opacity:0.7; font-weight:600; } #tyreHud em { font-style:normal; min-width:34px; }
+#tcLight.on { background:#f2c200; color:#111; border-color:#f2c200; }
+/* weather */
+.gtop { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.gcred { font-family:'Rajdhani'; font-weight:700; font-size:20px; color:var(--gold); }
+.gclasses { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px; }
+.gcls { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:10px 12px; background:rgba(255,255,255,0.06); border:1px solid var(--line); color:#fff; cursor:pointer; font-family:'Rajdhani'; text-align:left; }
+.gcls b { font-size:30px; line-height:1; } .gcls span { font-size:14px; opacity:0.8; } .gcls i { font-style:normal; font-size:13px; opacity:0.6; }
+.gcls.on { border-color:var(--red); background:rgba(216,30,44,0.22); }
+.gstats { display:grid; gap:6px; }
+.gstat { display:grid; grid-template-columns:110px 1fr 80px; align-items:center; gap:10px; font-family:'Rajdhani'; font-size:16px; }
+.gstat em { font-style:normal; opacity:0.8; text-align:right; }
+.gbar { height:10px; background:rgba(255,255,255,0.08); display:flex; } .gbar i { background:#e8e8e8; } .gbar u { background:#3ee07a; text-decoration:none; }
+.gup { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.gup b { font-family:'Rajdhani'; font-size:18px; display:block; } .gup small { opacity:0.7; font-size:14px; }
+.gup .opt.buy { color:var(--gold); border-style:dashed; }
+.earn { margin-top:8px; color:var(--gold); font-family:'Rajdhani'; font-weight:700; font-size:18px; }
+.bikelbl { font-size:12px; opacity:0.6; }
+.tyrewarn { font-size:14px; color:var(--gold); margin-top:4px; font-family:'Rajdhani'; }
+.gup .opts { flex-wrap:wrap; justify-content:flex-end; }
+@media (max-height:520px) { .gcls b { font-size:22px; } .gstat { grid-template-columns:90px 1fr 64px; font-size:14px; } }
+.wxpick { margin:4px 0 12px; } .wxpick .opts { flex-wrap:wrap; margin-top:5px; } .wxpick .opt { font-size:15px; padding:5px 10px; }
+#wxLine { display:none; } #wxLine.show { display:block; }
+body.wx #standings { top:205px; } body.wx.tt #hTime { top:150px; }
+@media (max-height:520px) { body.wx #standings { top:128px; } }
+#wxArrow { display:inline-block; font-style:normal; margin-left:8px; color:#9fd8ff; transition:transform .3s; }
+/* update bar */
+#updBar { position:fixed; top:calc(10px + env(safe-area-inset-top, 0px)); left:50%; transform:translate(-50%, -150%); z-index:70; background:rgba(12,14,20,0.92); border:1px solid var(--gold); color:#fff; padding:8px 14px; font-size:16px; display:flex; gap:12px; align-items:center; transition:transform .3s; max-width:calc(100vw - 32px); }
+#updBar.show { transform:translate(-50%, 0); } #updBar a { color:var(--gold); }
+#verLine { opacity:0.75; font-variant-numeric:tabular-nums; }
+/* rider name */
+.riderline { font-family:'Rajdhani', Arial; font-size:17px; color:#fff; background:rgba(0,0,0,0.35); border:1px solid var(--line); padding:5px 14px; margin:0 0 14px; cursor:pointer; letter-spacing:0.04em; }
+.riderline b { color:var(--gold); font-weight:700; } .riderline .edit { opacity:0.6; margin-left:6px; font-size:14px; }
+.riderline:hover, .riderline:focus { border-color:var(--red); outline:none; }
+.namein { width:100%; font-size:24px; padding:10px 12px; margin-top:4px; }
+#nmErr { color:#ff6060; min-height:20px; margin-top:6px; font-size:15px; }
+@media (max-height:520px) { .riderline { font-size:14px; padding:3px 10px; margin:0 0 6px; } }
+/* online */
+.tin { font-family:'Rajdhani', Arial; font-weight:600; font-size:18px; background:rgba(255,255,255,0.08); border:1px solid var(--line); color:#fff; padding:8px 10px; outline:none; max-width:100%; }
+.tin:focus { border-color:var(--red); } select.tin option, select.tin optgroup { background:#14161c; color:#fff; }
+.tin.code { font-family:'Russo One', Arial; text-transform:uppercase; letter-spacing:0.3em; width:150px; font-size:22px; }
+.olrow { display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; } .olrow label { font-size:14px; letter-spacing:0.12em; opacity:0.7; text-transform:uppercase; }
+.olcols { display:grid; grid-template-columns:1fr 1fr; gap:22px; } .olcol { display:flex; flex-direction:column; gap:10px; align-items:flex-start; min-width:0; }
+.olcol select { width:100%; }
+.lbl { font-size:12px; letter-spacing:0.18em; opacity:0.6; font-weight:600; }
+.chk { font-size:15px; display:flex; gap:8px; align-items:center; } .chk input { accent-color:var(--red); width:18px; height:18px; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+#olStatus { margin-top:12px; min-height:20px; color:var(--gold); } #olStatus.err { color:#ff6060; }
+.codebig { font-size:64px; letter-spacing:0.18em; color:var(--gold); display:flex; align-items:center; gap:16px; }
+#lbPlayers .lp { font-size:18px; padding:4px 0; border-bottom:1px solid var(--line); }
+.tabs { display:flex; gap:6px; margin-bottom:6px; } .ghostbtn { padding:3px 10px; font-size:14px; }
+#tiWorld, #ttrWorld { margin:6px 0 10px; font-size:16px; min-height:20px; }
+.mineWB { margin-top:4px; font-size:15px; opacity:0.9; }
+@media (max-width:700px) { .olcols { grid-template-columns:1fr; } }
+@media (max-height:520px) { .codebig { font-size:40px; } .olcols { gap:12px; } }
+/* touch */
+html, body { touch-action:none; -webkit-tap-highlight-color:transparent; overscroll-behavior:none; -webkit-text-size-adjust:100%; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+input, textarea, select { font-size:16px !important; -webkit-user-select:text; user-select:text; }   /* iPhone zooms the page into any smaller text box */
+.panel { touch-action:pan-y; }
+#touch { position:fixed; inset:0; z-index:8; pointer-events:none; }
+#touch .tb, #touch .ts { pointer-events:auto; position:absolute; border:2px solid rgba(255,255,255,0.35); background:rgba(0,0,0,0.28); color:#fff; font-family:'Russo One', Arial; border-radius:50%; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); touch-action:none; user-select:none; -webkit-user-select:none; outline:none; }
+#touch .tb.down { background:rgba(224,29,45,0.75); border-color:#fff; transform:scale(0.95); }
+#touch .steer { width:min(21vh,110px); height:min(21vh,110px); bottom:max(16px, env(safe-area-inset-bottom)); font-size:34px; }
+#tLeft { left:max(18px, env(safe-area-inset-left)); }
+#tRight { left:calc(max(18px, env(safe-area-inset-left)) + min(23vh,124px)); }
+#touch .gas { width:min(26vh,132px); height:min(26vh,132px); right:max(18px, env(safe-area-inset-right)); bottom:max(16px, env(safe-area-inset-bottom)); font-size:20px; background:rgba(24,163,74,0.35); }
+#touch .brake { width:min(20vh,100px); height:min(20vh,100px); right:calc(max(18px, env(safe-area-inset-right)) + min(28vh,145px)); bottom:max(16px, env(safe-area-inset-bottom)); font-size:15px; }
+#touch .tsmall { position:absolute; top:10px; right:calc(max(10px, env(safe-area-inset-right)) + 128px); display:flex; gap:8px; }
+#touch .ts { position:static; width:44px; height:44px; font-size:18px; border-radius:10px; }
+body.touch #keysHint { display:none; }
+body.touch #hSpeed { right:auto; left:50%; transform:translateX(-50%); bottom:12px; text-align:center; }
+body.touch #rpmWrap { margin:6px auto 0; width:200px; }
+#rotate { display:none; }
+@media (orientation:portrait) { body.touch.racing #rotate { display:flex; position:fixed; inset:0; z-index:60; background:#05060a; flex-direction:column; align-items:center; justify-content:center; font-family:'Russo One'; font-size:20px; text-align:center; padding:30px; gap:16px; } #rotate .rp { font-size:64px; animation:rot 1.6s ease-in-out infinite; } }
+@keyframes rot { 0%,30% { transform:rotate(0); } 60%,100% { transform:rotate(-90deg); } }
+/* small screens (phones in landscape) */
+@media (max-height:520px) {
+  #posNum { font-size:50px; } #posSuf { font-size:20px; } #posOf { font-size:16px; }
+  #hPos { top:8px; left:14px; }
+  #hLap { top:8px; padding:3px 14px; } #lapVal { font-size:20px; } #hLap .l { font-size:10px; }
+  #hTime { top:64px; left:16px; font-size:13px; line-height:1.35; } #hTime span { font-size:10px; width:40px; }
+  #standings { top:104px; left:14px; font-size:12px; } #standings div { width:118px; padding:0 6px 0 2px; } #standings .sp { width:16px; }
+  #minimap { width:120px; height:120px; top:8px; right:8px; }
+  #spdVal { font-size:52px; } #spdUnit { font-size:12px; } #gearBox { font-size:20px; padding:1px 9px; margin-right:8px; }
+  #rpmWrap { width:180px; height:6px; margin-top:4px; }
+  #hazard { top:60px; font-size:14px; padding:5px 14px; }
+  .msg { font-size:38px; } .msg.count, .msg.go { font-size:96px; }
+  #toast { font-size:17px; bottom:44%; }
+  #feed { top:136px; right:8px; width:220px; gap:4px; } #feed .fi { font-size:13px; padding:3px 8px; }
+  .msg.top { top:74px; font-size:24px; }
+  .logo { font-size:clamp(36px, 11vh, 70px); } .logo .bar { margin:10px 0 16px; }
+  .btn { font-size:15px; padding:7px 20px; min-width:210px; } .menu { gap:5px; } .menurow { width:210px; } .menurow .btn { font-size:13px; padding:7px 6px; } #title .foot { display:none; } #title { justify-content:safe center; } .logo .bar { margin:6px 0 10px; } .logo .t2 { margin-top:4px; }
+  .panel { padding:16px 20px; max-height:96vh; } .ptitle { font-size:24px; } .psub { font-size:14px; margin-bottom:10px; }
+  #cardGrid { grid-template-columns:repeat(4, 1fr); gap:10px; }
+  .cname { font-size:13px; } .cbest, .cmeta { font-size:12px; } .cinfo { padding:6px 8px 8px; }
+  .ti { grid-template-columns:200px 1fr; gap:18px; } #tiDesc { font-size:15px !important; } .stats { font-size:15px; margin:8px 0; } .tip { font-size:13px; }
+  table { font-size:15px; } td { padding:4px 10px; }
+  .set { font-size:15px; padding:7px 0; } .keys { font-size:14px; gap:6px 12px; }
+  .foot { font-size:11px; bottom:10px; }
+}
+@media (max-width:700px) { #cardGrid { grid-template-columns:repeat(2, 1fr); } .ti { grid-template-columns:1fr; } }
+/* loading */
+#loading { background:#05060a; z-index:50; }
+.spinner { width:64px; height:64px; border:5px solid rgba(255,255,255,0.1); border-top-color:var(--red); border-radius:50%; animation:spin 0.8s linear infinite; margin-bottom:18px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+#loadText { font-family:'Russo One'; letter-spacing:0.1em; }
+/* replays */
+#replay { position:fixed; inset:0; z-index:6; pointer-events:none; font-family:'Russo One', Arial, sans-serif; color:#fff; }
+#replay .rbar { position:absolute; left:0; right:0; height:6.5vh; background:#000; }
+#replay .rbar.top { top:0; } #replay .rbar.bot { bottom:0; }
+#rpBug { position:absolute; top:calc(6.5vh + 14px); left:18px; font-size:15px; letter-spacing:0.22em; background:rgba(8,10,14,0.72); padding:6px 12px 6px 10px; border-left:4px solid #e8322a; }
+#rpBug i { display:inline-block; width:9px; height:9px; border-radius:50%; background:#e8322a; margin-right:8px; animation:rpblink 1.2s infinite; vertical-align:1px; }
+@keyframes rpblink { 50% { opacity:0.2; } }
+#rpTitle { position:absolute; top:calc(6.5vh + 52px); left:18px; font-family:Arial, sans-serif; font-size:15px; text-shadow:0 1px 3px #000; max-width:60vw; }
+#rpTitle .dim { opacity:0.75; font-size:13px; margin-top:2px; }
+#rpClock { position:absolute; top:calc(6.5vh + 14px); right:18px; text-align:right; background:rgba(8,10,14,0.72); padding:6px 12px; font-size:22px; }
+#rpClock span { font-size:14px; opacity:0.6; }
+#rpSlow { font-size:11px; letter-spacing:0.25em; color:var(--gold); opacity:0; transition:opacity .3s; } #rpSlow.show { opacity:1; }
+#rpCam { position:absolute; left:18px; bottom:calc(6.5vh + 84px); opacity:0; }
+#rpCam span { display:inline-block; background:#e8322a; padding:3px 10px; font-size:12px; letter-spacing:0.2em; }
+#rpCam b { display:block; background:rgba(8,10,14,0.78); padding:6px 12px; font-size:20px; font-weight:normal; }
+#rpCam.show { animation:rpcap 3.2s ease forwards; }
+@keyframes rpcap { 0% { opacity:0; transform:translateX(-16px); } 10% { opacity:1; transform:none; } 80% { opacity:1; } 100% { opacity:0; } }
+#rpSpeed { position:absolute; right:18px; bottom:calc(6.5vh + 84px); background:rgba(8,10,14,0.72); padding:6px 12px; display:flex; align-items:baseline; gap:8px; }
+#rpSpeed span { font-size:16px; color:var(--gold); } #rpSpeed b { font-size:28px; font-weight:normal; } #rpSpeed small { font-size:11px; opacity:0.7; }
+#rpCtl { position:absolute; left:50%; bottom:calc(6.5vh + 12px); transform:translateX(-50%); display:flex; gap:6px; align-items:center; background:rgba(8,10,14,0.82); padding:8px 10px; border-radius:10px; pointer-events:auto; opacity:0; transition:opacity .35s; width:min(820px, 94vw); box-sizing:border-box; }
+#replay.ctl #rpCtl { opacity:1; }
+#rpCtl button { background:rgba(255,255,255,0.1); color:#fff; border:0; border-radius:6px; padding:7px 10px; font:inherit; font-size:15px; cursor:pointer; white-space:nowrap; }
+#rpCtl button:hover, #rpCtl button:focus-visible { background:rgba(255,255,255,0.25); }
+#rpSeek { flex:1; min-width:60px; accent-color:#e8322a; }
+#rpEnd { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; gap:10px; pointer-events:auto; }
+.wrnew { margin-top:6px; color:var(--gold); }
+td.gbtns { white-space:nowrap; } td.gbtns .ghostbtn + .ghostbtn { margin-left:4px; }
+@media (max-width:700px), (max-height:500px) {
+  #replay .rbar { height:4vh; } #rpTitle { display:none; } #rpBug, #rpClock { top:calc(4vh + 8px); }
+  #rpClock { font-size:17px; } #rpCam { bottom:calc(4vh + 64px); } #rpSpeed { bottom:calc(4vh + 64px); } #rpCam b { font-size:15px; }
+  #rpCtl { bottom:calc(4vh + 6px); padding:6px; gap:4px; } #rpCtl button { padding:6px 7px; font-size:13px; } #rpCamBtn { max-width:110px; overflow:hidden; text-overflow:ellipsis; }
+}
+/* sector splits */
+#ttSplits { position:fixed; top:208px; left:28px; display:flex; flex-wrap:wrap; gap:4px; max-width:260px; }
+#ttSplits .spHead { width:100%; font-size:10px; letter-spacing:0.1em; opacity:0.7; text-transform:uppercase; }
+#ttSplits .sp { background:rgba(255,255,255,0.08); border-radius:4px; padding:2px 6px; font-size:12px; min-width:52px; display:flex; gap:5px; align-items:baseline; }
+#ttSplits .sp b { font-size:10px; opacity:0.7; } #ttSplits .sp.now { outline:1px solid rgba(255,255,255,0.35); }
+#ttSplits .sp.wr { background:#7b3fe4; } #ttSplits .sp.pb { background:#1f9d55; } #ttSplits .sp.slow { background:#b8891c; }
+#spFlash { position:fixed; left:50%; top:22%; transform:translateX(-50%); z-index:5; pointer-events:none; opacity:0; transition:opacity .3s; font-family:'Russo One', Arial, sans-serif; font-size:30px; padding:6px 18px; border-radius:8px; text-align:center; color:#fff; }
+#spFlash.show { opacity:1; } #spFlash.wr { background:rgba(123,63,228,0.85); } #spFlash.slow { background:rgba(184,40,40,0.8); }
+#spFlash b { font-size:16px; opacity:0.8; margin-right:6px; } #spFlash small { display:block; font-size:13px; font-family:Arial, sans-serif; opacity:0.9; }
+#flagHud { position:absolute; top:62px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:8px; background:rgba(0,0,0,0.55); padding:6px 12px; border-radius:6px; font-weight:700; letter-spacing:1px; font-size:14px; color:#f2c200; pointer-events:none; z-index:5; }
+#flagHud .fl { width:26px; height:18px; background:#f2c200; border-radius:2px; animation:flagWave 0.45s ease-in-out infinite alternate; transform-origin:left center; }
+#flagHud.green { color:#36e07a; } #flagHud.green .fl { background:#1fa84a; animation:none; }
+@keyframes flagWave { from { transform:skewY(-12deg) scaleX(0.85); } to { transform:skewY(12deg) scaleX(1); } }
+.pen { color:#ff6b6b; font-size:11px; }
+.chgrid { display:grid; grid-template-columns: 1.1fr 1fr; gap:16px; margin:8px 0; } @media (max-width:700px) { .chgrid { grid-template-columns:1fr; } }
+.chgrid .tlabel, #champ .tlabel { font-size:11px; letter-spacing:1px; opacity:0.7; margin-bottom:4px; }
+#chCal .rd { display:flex; justify-content:space-between; gap:8px; padding:3px 6px; font-size:13px; border-bottom:1px solid rgba(255,255,255,0.06); }
+#chCal .rd.next { background:rgba(242,194,0,0.15); border-radius:4px; } #chCal .rd .res { opacity:0.8; white-space:nowrap; }
+#chNext { margin:10px 0 4px; font-size:16px; } #chNext b { color:var(--gold); }
+.rivalTag { color:#ff9b3d; font-size:11px; margin-left:4px; }
+#photo { position:fixed; inset:0; z-index:30; pointer-events:none; }
+#photo.blur::before { content:''; position:absolute; inset:0; backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); -webkit-mask-image:radial-gradient(ellipse at center, transparent 28%, black 72%); mask-image:radial-gradient(ellipse at center, transparent 28%, black 72%); }
+#photo .phHint { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.5); padding:5px 12px; border-radius:6px; font-size:13px; opacity:0.85; }
+#photo .phBar { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); display:flex; flex-wrap:wrap; justify-content:center; gap:8px; align-items:center; background:rgba(0,0,0,0.6); padding:8px 12px; border-radius:10px; pointer-events:auto; max-width:calc(100vw - 32px); }
+#photo .phBar label { font-size:12px; display:flex; align-items:center; gap:6px; } #photo .phBar input { width:110px; }
+#photo .phBar button { background:rgba(255,255,255,0.12); color:#fff; border:0; border-radius:6px; padding:7px 10px; font:inherit; font-size:13px; cursor:pointer; }
+#photo .phBar button.go { background:#d81e2c; }
+body.photoOn #replay { display:none; }
+.rdgrid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:10px 0; } @media (max-width:720px) { .rdgrid { grid-template-columns:1fr; } }
+#rdOpts .rdrow { margin-bottom:9px; } #rdOpts .lbl { display:block; font-size:11px; letter-spacing:1px; opacity:0.7; margin-bottom:4px; }
+#rdOpts .sws { display:flex; flex-wrap:wrap; gap:5px; } #rdOpts .sw2 { width:24px; height:24px; border-radius:50%; border:2px solid rgba(255,255,255,0.2); cursor:pointer; padding:0; }
+#rdOpts .sw2.on { border-color:#fff; box-shadow:0 0 0 2px var(--gold); }
+#rdOpts input.num { width:70px; font-size:18px; padding:4px 8px; background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); border-radius:6px; }
+#dailyLeague .panel { max-height:94vh; overflow-y:auto; }
+#dlDays td, #dlTable td { padding-top:4px; padding-bottom:4px; } #dlDays td:first-child { white-space:nowrap; } .dlw { color:var(--gold); } .dll { color:#9ad0ff; }
+.streak { margin:8px 0 2px; font-size:17px; } .streak b { color:#ff9b3d; }
+.dtabs { margin:4px 0 6px; } .stk { color:#ff9b3d; font-size:12px; margin-left:6px; white-space:nowrap; }
+#ttrTele { margin:8px 0; background:rgba(0,0,0,0.35); border-radius:8px; padding:8px; } #ttrTele .tlabel { font-size:11px; letter-spacing:1px; opacity:0.7; margin-bottom:4px; }
+.splitT { width:100%; border-collapse:collapse; margin:8px 0 4px; font-size:13px; } .splitT td, .splitT th { padding:3px 6px; text-align:left; }
+.splitT .fast { color:#36e07a; } .splitT .slow { color:#ff6b6b; } .splitT th { opacity:0.7; font-weight:normal; }
+@media (max-height:520px) { #ttSplits { max-width:200px; top:152px; left:14px; } #ttSplits .sp { font-size:10px; min-width:40px; } #spFlash { font-size:20px; top:18%; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="loading" class="screen"><div class="spinner"></div><div id="loadText">Loading…</div></div>
+
+<div id="title" class="screen hidden">
+  <div class="logo disp"><span class="t0">SUPER</span><span class="t1">THROTTLE</span><span class="t2">WORLD</span><span class="bar"></span></div>
+  <button class="riderline" id="riderLine" type="button"></button>
+  <div class="menu">
+    <button class="btn primary" id="btnCareer"><span>World Tour</span></button>
+    <button class="btn" id="btnChamp"><span>Championship</span></button>
+    <button class="btn" id="btnDaily"><span>Daily Challenge</span></button>
+    <button class="btn" id="btnReal"><span>Real Circuits</span></button>
+    <button class="btn" id="btnTT"><span>Time Trial</span></button>
+    <button class="btn" id="btnOnline"><span>Online Race</span></button>
+    <div class="menurow"><button class="btn small" id="btnBoards"><span>Leaderboards</span></button><button class="btn small" id="btnGarage"><span>Garage</span></button></div>
+    <div class="menurow"><button class="btn small" id="btnRider"><span>Rider</span></button><button class="btn small" id="btnSettings"><span>Settings</span></button><button class="btn small" id="btnHelp"><span>Help</span></button></div>
+    <div class="menurow hidden" id="exitRow"><button class="btn small" id="btnExit"><span>Exit game</span></button></div>
+  </div>
+  <div class="foot">WORLD TOUR + 16 REAL CIRCUITS · 11 BIKES FROM 125s TO SUPERBIKES · GARAGE UPGRADES</div>
+</div>
+
+<div id="career" class="screen hidden">
+  <div class="panel">
+    <div class="ptitle disp" id="gridTitle">WORLD TOUR CAREER</div>
+    <div class="psub" id="gridSub"></div>
+    <div id="cardGrid"></div>
+    <div class="row"><button class="btn small" id="btnCareerBack" data-back><span>Back</span></button></div>
+  </div>
+</div>
+
+<div id="trackInfo" class="screen hidden">
+  <div class="panel">
+    <div class="ti">
+      <div><canvas id="tiThumb" width="420" height="260"></canvas>
+        <div class="tip" id="tiTips"></div></div>
+      <div>
+        <div class="psub" id="tiCountry" style="margin:0"></div>
+        <div class="ptitle disp" id="tiName"></div>
+        <p style="font-size:18px; line-height:1.4; opacity:0.9" id="tiDesc"></p>
+        <div class="stats">
+          <div><b>BIKE</b><span id="tiBike"></span></div>
+          <div><b>TOP SPEED</b><span id="tiTop"></span></div>
+          <div><b>LAPS</b><span id="tiLaps"></span></div>
+          <div><b>DIFFICULTY</b><span id="tiDiff" style="color:var(--gold)"></span></div>
+          <div><b id="tiBestLabel">YOUR BEST</b><span id="tiBest"></span></div>
+        </div>
+        <div class="wxpick"><b class="lbl">WEATHER</b><div class="opts" id="tiWeather"></div></div>
+        <div id="tiWorld"></div>
+        <div id="tiBoard"></div>
+        <div><b style="font-size:12px; letter-spacing:0.18em; opacity:0.55">HAZARDS</b><div id="tiHaz" style="margin-top:6px"></div></div>
+        <div class="row"><button class="btn primary" id="btnRace"><span>Race</span></button><button class="btn small" id="btnTiBack" data-back><span>Back</span></button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="garage" class="screen hidden">
+  <div class="panel" style="width:min(980px,94vw)">
+    <div class="gtop"><div class="ptitle disp" style="margin:0">GARAGE</div><div id="gCredits" class="gcred"></div></div>
+    <div class="opts" id="gTabs" style="margin:10px 0 14px"><button class="opt" data-gt="road">Road</button><button class="opt" data-gt="mx">Motocross</button><button class="opt" data-gt="scrambler">Scrambler</button></div>
+    <div id="gClasses" class="gclasses"></div>
+    <p id="gBlurb" style="font-size:17px; opacity:0.9; margin:12px 0 8px"></p>
+    <div id="gStats" class="gstats"></div>
+    <b class="lbl" style="display:block; margin-top:14px">UPGRADES</b>
+    <div id="gUps"></div>
+    <div id="gNote" class="tip" style="margin-top:10px"></div>
+    <div class="row"><button class="btn primary small" id="btnGarageBack" data-back><span>Done</span></button></div>
+  </div>
+</div>
+
+<div id="renameNote" class="screen hidden" style="background:rgba(0,0,0,0.55)">
+  <div class="panel" style="width:min(520px,92vw)">
+    <div class="ptitle disp" style="font-size:32px">NOW SUPER THROTTLE WORLD</div>
+    <div id="rnText" style="font-size:16px; line-height:1.5; margin:8px 0"></div>
+    <div class="row"><button class="btn primary small" id="btnRnOk"><span>Got it</span></button></div>
+  </div>
+</div>
+
+<div id="riderScr" class="screen hidden">
+  <div class="panel" style="width:min(940px,96vw)">
+    <div class="ptitle disp" style="margin:0">RIDER &amp; HELMET</div>
+    <div class="rdgrid">
+      <div><canvas id="rdPrev" width="440" height="320" style="width:100%; border-radius:10px; background:#1a1f27"></canvas>
+        <div class="opts" style="margin-top:6px; justify-content:center"><button class="opt" id="rdType">🏍️ Road bike</button></div></div>
+      <div id="rdOpts"></div>
+    </div>
+    <div class="row"><button class="btn primary small" id="btnRiderDone" data-back><span>Done</span></button><button class="btn small" id="btnRiderReset"><span>Reset</span></button></div>
+  </div>
+</div>
+
+<div id="tyreCheck" class="screen hidden" style="background:rgba(0,0,0,0.45)">
+  <div class="panel" style="width:min(640px,94vw); text-align:center">
+    <div class="psub" style="margin:0">FORECAST · <span id="tcTrack"></span></div>
+    <div class="ptitle disp" id="tcWx" style="font-size:44px; margin:6px 0 10px"></div>
+    <b class="lbl">TYRES</b>
+    <div class="opts" id="tcTyres" style="justify-content:center; flex-wrap:wrap; margin:8px 0"></div>
+    <p id="tcAdvice" style="font-size:17px; opacity:0.9"></p>
+    <div class="row" style="justify-content:center"><button class="btn primary" id="btnTcGo"><span>Start</span></button><button class="btn small" id="btnTcGarage"><span>Garage</span></button><button class="btn small" id="btnTcBack" data-back><span>Back</span></button></div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden" style="background:rgba(0,0,0,0.55)">
+  <div class="ptitle disp" style="font-size:54px; margin-bottom:24px">PAUSED</div>
+  <div class="menu">
+    <button class="btn primary" id="btnResume" data-back><span>Resume</span></button>
+    <button class="btn" id="btnRestart"><span>Restart race</span></button>
+    <button class="btn" id="btnPauseSettings"><span>Settings</span></button>
+    <button class="btn" id="btnPauseHelp"><span>Controls</span></button>
+    <button class="btn" id="btnQuit"><span>Quit to menu</span></button>
+  </div>
+</div>
+
+<div id="results" class="screen hidden" style="background:rgba(0,0,0,0.5)">
+  <div class="panel" style="min-width:min(640px,94vw)">
+    <div class="psub" id="resSub" style="margin:0"></div>
+    <div class="ptitle disp" id="resTitle" style="font-size:48px"></div>
+    <table id="resTable"></table>
+    <div id="resNote"></div>
+    <div class="row">
+      <button class="btn primary small" id="btnNext"><span>Next round</span></button>
+      <button class="btn small" id="btnRetry"><span>Race again</span></button>
+      <button class="btn small" id="btnResMenu" data-back><span>Main menu</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="champ" class="screen hidden">
+  <div class="panel" style="min-width:min(760px,96vw)">
+    <div class="psub" id="chSub" style="margin:0"></div>
+    <div class="ptitle disp" id="chTitle" style="font-size:40px">BRITISH CHAMPIONSHIP</div>
+    <div class="chgrid">
+      <div><div class="tlabel">STANDINGS</div><table class="board" id="chTable"></table><div id="chRival" class="dim" style="margin-top:6px"></div></div>
+      <div><div class="tlabel">CALENDAR</div><div id="chCal"></div></div>
+    </div>
+    <div id="chNext"></div>
+    <div class="row">
+      <button class="btn primary small" id="btnChQual"><span>Qualifying</span></button>
+      <button class="btn small" id="btnChSkip"><span>Skip qualifying</span></button>
+      <button class="btn small" id="btnChNew"><span>New season</span></button>
+      <button class="btn small" id="btnChBack" data-back><span>Back</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="dailyLeague" class="screen hidden">
+  <div class="panel" style="min-width:min(680px,94vw)">
+    <div class="psub" style="margin:0">DAILY CHALLENGE</div>
+    <div class="ptitle disp" style="font-size:40px">DAILY LEAGUE</div>
+    <div class="tlabel" style="margin-top:4px">THE LAST 7 DAYS</div>
+    <table class="board" id="dlDays"></table>
+    <div class="tlabel" style="margin-top:12px">WINS TABLE</div>
+    <table class="board" id="dlTable"></table>
+    <div id="dlNote" class="dim" style="margin-top:6px"></div>
+    <div class="row">
+      <button class="btn primary small" id="btnDlBack" data-back><span>Back</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="daily" class="screen hidden">
+  <div class="panel" style="min-width:min(620px,94vw)">
+    <div class="psub" id="dySub" style="margin:0"></div>
+    <div class="ptitle disp" style="font-size:40px">DAILY CHALLENGE</div>
+    <div id="dyInfo" style="font-size:17px; line-height:1.5"></div>
+    <div id="dyStreak" class="streak"></div>
+    <div class="tlabel" style="margin-top:10px">TODAY'S WORLD BOARD</div>
+    <div class="opts dtabs" data-for="dy"><button class="opt on" data-sort="total">Race time</button><button class="opt" data-sort="lap">Best lap</button></div>
+    <table class="board" id="dyBoard"></table>
+    <div id="dyNote" class="dim" style="margin-top:6px"></div>
+    <div class="row">
+      <button class="btn primary small" id="btnDyGo"><span>Ride</span></button>
+      <button class="btn small" id="btnDyLeague"><span>&#x1F3C6; Daily league</span></button>
+      <button class="btn small" id="btnDyBack" data-back><span>Back</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="dailyRes" class="screen hidden" style="background:rgba(0,0,0,0.5)">
+  <div class="panel" style="min-width:min(600px,94vw)">
+    <div class="psub" id="drSub" style="margin:0"></div>
+    <div class="ptitle disp" id="drTitle" style="font-size:40px"></div>
+    <div class="bigtime disp" id="drTime"></div>
+    <div id="drNote" style="margin:8px 0; color:var(--gold)"></div>
+    <div id="drStreak" class="streak"></div>
+    <div class="opts dtabs" data-for="dr"><button class="opt on" data-sort="total">Race time</button><button class="opt" data-sort="lap">Best lap</button></div>
+    <table class="board" id="drBoard"></table>
+    <div class="row">
+      <button class="btn primary small" id="btnDrAgain"><span>Go again</span></button>
+      <button class="btn small" id="btnDrDaily"><span>Daily challenge</span></button>
+      <button class="btn small" id="btnDrMenu"><span>Main menu</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="qualRes" class="screen hidden" style="background:rgba(0,0,0,0.5)">
+  <div class="panel" style="min-width:min(600px,94vw)">
+    <div class="psub" id="qrSub" style="margin:0"></div>
+    <div class="ptitle disp" id="qrTitle" style="font-size:40px">QUALIFYING</div>
+    <table class="board" id="qrTable"></table>
+    <div id="qrNote" style="margin-top:8px; color:var(--gold)"></div>
+    <div class="row">
+      <button class="btn primary small" id="btnQrRace"><span>Start the race</span></button>
+      <button class="btn small" id="btnQrBack"><span>Championship</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="ttResults" class="screen hidden" style="background:rgba(0,0,0,0.5)">
+  <div class="panel" style="min-width:min(680px,94vw)">
+    <div class="psub" id="ttrSub" style="margin:0"></div>
+    <div class="ptitle disp" id="ttrTitle" style="font-size:40px"></div>
+    <div class="bigtime disp" id="ttrTime"></div>
+    <div class="laps" id="ttrLaps"></div>
+    <div class="namerow" id="ttNameRow"><label for="ttName">Your name for the leaderboard</label><div><input id="ttName" maxlength="12" autocomplete="off" placeholder="PLAYER"><button class="btn small primary" id="btnTTSave"><span>Save</span></button></div></div>
+    <div id="ttrWorld"></div>
+    <div id="ttrSplits"></div>
+    <div id="ttrTele" class="hidden"><div class="tlabel">LAP TELEMETRY · best lap speed and the gap</div><canvas id="teleCv" style="width:100%;height:210px;display:block"></canvas><div id="teleNotes" class="dim" style="font-size:13px"></div></div>
+    <table class="board" id="ttrBoard"></table>
+    <div id="ttrNote" style="margin-top:10px; color:var(--gold); min-height:20px"></div>
+    <div class="row">
+      <button class="btn primary small" id="btnTTRetry"><span>Go again</span></button>
+      <button class="btn small" id="btnTTReplay"><span>🎬 Watch replay</span></button>
+      <button class="btn small" id="btnTTBoards"><span>Leaderboards</span></button>
+      <button class="btn small" id="btnTTMenu" data-back><span>Main menu</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="boards" class="screen hidden" style="background:rgba(0,0,0,0.5)">
+  <div class="panel" style="min-width:min(720px,94vw)">
+    <div class="ptitle disp">LEADERBOARDS</div>
+    <div class="bnav"><button class="btn small" id="bPrev" aria-label="Previous track"><span>&#9664;</span></button><div><div class="disp" id="bName" style="font-size:22px"></div><div class="psub" id="bSub" style="margin:2px 0 0"></div></div><button class="btn small" id="bNext" aria-label="Next track"><span>&#9654;</span></button></div>
+    <div class="tabs"><button class="opt" id="bTabWorld">🌍 World</button><button class="opt" id="bTabLocal">This device</button></div>
+    <div class="tabs" id="bConds"><button class="opt" data-bc="dry">☀️ Dry</button><button class="opt" data-bc="wet">🌧️ Wet</button><button class="opt" data-bc="snow">❄️ Snow</button></div>
+    <table class="board" id="bTable"></table>
+    <div id="bNote" class="dim"></div>
+    <div class="row"><button class="btn small" id="btnBoardsBack" data-back><span>Back</span></button></div>
+  </div>
+</div>
+
+<div id="onlineMenu" class="screen hidden" style="background:rgba(0,0,0,0.5)">
+  <div class="panel" style="min-width:min(640px,94vw)">
+    <div class="ptitle disp">ONLINE RACE</div>
+    <div class="psub">Race up to 7 friends live. One of you creates a race and shares the 4-letter code.</div>
+    <div class="olrow"><label for="olName">Your name</label><input id="olName" class="tin" maxlength="16" autocomplete="off" placeholder="Nickname"></div>
+    <div class="olcols">
+      <div class="olcol">
+        <b class="lbl">CREATE A RACE</b>
+        <label for="olTrack" class="sr">Track</label><select id="olTrack" class="tin"></select>
+        <label class="chk"><input type="checkbox" id="olAI" checked> Fill empty grid spots with computer riders</label>
+        <button class="btn small primary" id="btnOlCreate"><span>Create race</span></button>
+      </div>
+      <div class="olcol">
+        <b class="lbl">JOIN A FRIEND</b>
+        <label for="olCode" class="sr">Race code</label><input id="olCode" class="tin code" maxlength="4" autocomplete="off" placeholder="CODE">
+        <button class="btn small" id="btnOlJoin"><span>Join race</span></button>
+      </div>
+    </div>
+    <div id="olStatus"></div>
+    <div class="row"><button class="btn small" id="btnOlBack" data-back><span>Back</span></button></div>
+  </div>
+</div>
+
+<div id="lobby" class="screen hidden" style="background:rgba(0,0,0,0.5)">
+  <div class="panel" style="min-width:min(640px,94vw)">
+    <div class="psub" style="margin:0">RACE CODE · share it with your friends</div>
+    <div class="codebig disp"><span id="lbCode">----</span><button class="opt" id="btnLbCopy">Copy</button></div>
+    <div id="lbTrack" style="font-size:18px; margin:4px 0 10px"></div>
+    <div id="lbHostOpts" class="hidden" style="margin-bottom:10px"><label for="lbTrackSel" class="sr">Track</label><select id="lbTrackSel" class="tin"></select> <label for="lbWeather" class="sr">Weather</label><select id="lbWeather" class="tin"><option value="clear">☀️ Clear</option><option value="rain">🌧️ Rain</option><option value="fog">🌫️ Fog</option><option value="wind">💨 Wind</option><option value="snow">❄️ Snow</option><option value="random">🎲 Random</option></select> <label class="chk"><input type="checkbox" id="lbAI"> Computer riders</label></div>
+    <b class="lbl" id="lbCount"></b>
+    <div id="lbPlayers"></div>
+    <div id="lbWait" class="dim" style="margin-top:10px">Waiting for the host to start the race…</div>
+    <div class="row"><button class="btn primary" id="btnLbStart"><span>Start race</span></button><button class="btn small" id="btnLbLeave" data-back><span>Leave</span></button></div>
+  </div>
+</div>
+
+<div id="olResults" class="screen hidden" style="background:rgba(0,0,0,0.5)">
+  <div class="panel" style="min-width:min(600px,94vw)">
+    <div class="psub" id="orSub" style="margin:0"></div>
+    <div class="ptitle disp" id="orTitle" style="font-size:44px"></div>
+    <table class="board" id="orTable"></table>
+    <div class="row"><button class="btn small primary" id="btnOrLobby"><span>Back to lobby</span></button><button class="btn small" id="btnOrLeave" data-back><span>Leave race</span></button></div>
+  </div>
+</div>
+
+<div id="nameScreen" class="screen hidden" style="background:rgba(0,0,0,0.6)">
+  <div class="panel" style="min-width:min(520px,94vw)">
+    <div class="ptitle disp" id="nmTitle">CHOOSE YOUR RIDER NAME</div>
+    <div class="psub">Shown in race standings, results, leaderboards and online races. Other players can see it, so a nickname is a good idea.</div>
+    <label for="nmName" class="sr">Rider name</label>
+    <input id="nmName" class="tin namein" maxlength="16" autocomplete="off" autocapitalize="words" placeholder="e.g. Steve T or Speedy">
+    <div id="nmErr"></div>
+    <div id="nmRecover" class="hidden" style="margin-top:8px">
+      <div class="psub" style="margin:0 0 6px">Is this your name from another phone? Type your <b>name code</b> to bring the name and your times to this phone.</div>
+      <input id="nmCode" class="tin namein" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="e.g. 7F3KQ-9C2XD" style="text-transform:uppercase">
+      <div class="row"><button class="btn small" id="btnNmCode"><span>Use my code</span></button></div>
+    </div>
+    <div class="row"><button class="btn primary small" id="btnNmSave"><span>Save name</span></button><button class="btn small" id="btnNmBack" data-back><span>Back</span></button></div>
+  </div>
+</div>
+
+<div id="codeScr" class="screen hidden" style="background:rgba(0,0,0,0.6)">
+  <div class="panel" style="width:min(520px,92vw)">
+    <div class="ptitle disp" style="font-size:32px">YOUR NAME CODE</div>
+    <div class="psub" id="cdFor" style="margin:0"></div>
+    <div id="cdCode" class="disp" style="font-size:clamp(24px, 8.5vw, 40px); white-space:nowrap; letter-spacing:0.1em; color:var(--gold); margin:12px 0; user-select:text; -webkit-user-select:text"></div>
+    <div style="font-size:15px; line-height:1.5">Keep this code safe (a screenshot or a note is fine) and don't share it. On a new phone, or after reinstalling, type your name and then this code to get your name and your times back. Nobody else can use your name without it.</div>
+    <div id="cdMsg" class="dim" style="margin-top:6px"></div>
+    <div class="row"><button class="btn primary small" id="btnCdOk"><span>I've saved it</span></button><button class="btn small" id="btnCdCopy"><span>Copy</span></button><button class="btn small" id="btnCdNew"><span>New code</span></button></div>
+  </div>
+</div>
+
+<div id="settings" class="screen hidden" style="background:rgba(0,0,0,0.5)">
+  <div class="panel" style="min-width:min(640px,94vw)">
+    <div class="ptitle disp">SETTINGS</div>
+    <div class="set">Graphics quality<div class="opts"><button class="opt" data-set="quality:high">High</button><button class="opt" data-set="quality:medium">Medium</button><button class="opt" data-set="quality:low">Low</button></div></div>
+    <div class="set">Rider name<div class="opts"><span id="setName" style="margin-right:10px"></span><button class="opt" id="btnSetName">Change</button><button class="opt" id="btnSetCode">Name code</button></div></div>
+    <div class="set">AI difficulty<div class="opts"><button class="opt" data-set="difficulty:easy">Easy</button><button class="opt" data-set="difficulty:normal">Normal</button><button class="opt" data-set="difficulty:hard">Hard</button></div></div>
+    <div class="set">Speed units<div class="opts"><button class="opt" data-set="units:mph">MPH</button><button class="opt" data-set="units:kmh">KM/H</button></div></div>
+    <div class="set">Volume<input type="range" id="volRange" min="0" max="1" step="0.05"></div>
+    <div class="set">Menu music<div class="opts"><button class="opt" data-set="music:true">On</button><button class="opt" data-set="music:false">Off</button></div></div>
+    <div class="set">Touch controls<div class="opts"><button class="opt" data-set="touch:auto">Auto</button><button class="opt" data-set="touch:on">On</button><button class="opt" data-set="touch:off">Off</button></div></div>
+    <div class="set">Touch steering<div class="opts"><button class="opt" data-set="steer:buttons">Buttons</button><button class="opt" data-set="steer:tilt">Tilt phone</button></div></div>
+    <div class="set">Tyre temperature &amp; wear<div class="opts"><button class="opt" data-set="tyres:true">On</button><button class="opt" data-set="tyres:false">Off</button></div></div>
+    <div class="set">Rider aids<div class="opts"><button class="opt" data-set="aids:high">High</button><button class="opt" data-set="aids:low">Low</button><button class="opt" data-set="aids:off">Off</button></div></div>
+    <div class="set">Bend warnings<div class="opts"><button class="opt" data-set="pace:true">On</button><button class="opt" data-set="pace:false">Off</button></div></div>
+    <div class="set">Racing line<div class="opts"><button class="opt" data-set="raceline:true">On</button><button class="opt" data-set="raceline:false">Off</button></div></div>
+    <div class="set">Time trial ghost<div class="opts"><button class="opt" data-set="ghost:true">On</button><button class="opt" data-set="ghost:false">Off</button></div></div>
+    <div class="set">Unlock all tracks<div class="opts"><button class="opt" data-set="unlockAll:false">Off</button><button class="opt" data-set="unlockAll:true">On</button></div></div>
+    <div class="set">Career progress<button class="opt" id="btnReset">Reset</button></div>
+    <div class="set"><span id="verLine"></span><button class="opt" id="btnCheckUpd">Check for updates</button></div>
+    <div class="row"><button class="btn small" id="btnSetBack" data-back><span>Back</span></button></div>
+  </div>
+</div>
+
+<div id="help" class="screen hidden" style="background:rgba(0,0,0,0.5)">
+  <div class="panel" style="min-width:min(760px,94vw)">
+    <div class="ptitle disp">HOW TO PLAY</div>
+    <div class="psub">Keyboard or any Xbox / PlayStation controller</div>
+    <div class="keys">
+      <div><kbd>W</kbd><kbd>↑</kbd></div><div>Throttle</div><div><kbd>RT</kbd><kbd>A</kbd></div><div>Throttle</div>
+      <div><kbd>S</kbd><kbd>↓</kbd><kbd>Space</kbd></div><div>Brake</div><div><kbd>LT</kbd><kbd>X</kbd></div><div>Brake</div>
+      <div><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></div><div>Steer / lean</div><div><kbd>Left stick</kbd></div><div>Steer</div>
+      <div><kbd>↑</kbd><kbd>↓</kbd> in the air</div><div>Nose down / nose up</div><div><kbd>Stick ↑↓</kbd></div><div>Pitch in the air</div>
+      <div><kbd>C</kbd></div><div>Change camera</div><div><kbd>Y</kbd></div><div>Change camera</div>
+      <div><kbd>R</kbd></div><div>Respawn on track</div><div><kbd>Back</kbd></div><div>Respawn</div>
+      <div><kbd>Esc</kbd><kbd>P</kbd></div><div>Pause</div><div><kbd>Start</kbd></div><div>Pause</div>
+      <div><kbd>M</kbd></div><div>Mute</div><div></div><div></div>
+      <div><kbd>L</kbd></div><div>Racing line on/off</div><div></div><div></div>
+      <div><kbd>V</kbd></div><div>Visor frame on/off (helmet cam)</div><div></div><div></div>
+    </div>
+    <div class="tip" style="margin-top:14px"><b>Phone / tablet:</b> ◀ ▶ bottom-left to steer (or tilt the phone, in Settings). GAS and BRAKE bottom-right. In the air, hold GAS to drop the nose or BRAKE to lift it. Top-right buttons: respawn, camera, pause.</div>
+    <div class="tip" style="margin-top:10px"><b>Time Trial:</b> ride any of the 28 tracks alone. Your best lap is replayed as a blue ghost bike, and the number under TIME TRIAL shows if you are ahead (green) or behind (red) at that point on the lap. The top 10 times on every track go on the Leaderboards.</div>
+    <div class="tip" style="margin-top:10px"><b>Helmet cam:</b> press C (or Y) until you are inside the helmet. You see what the rider sees: the visor and chin bar, the screen and the dash with the revs, gear and speed. Your head stays more upright than the bike and looks through the corner, you tuck in behind the bubble on the straights and sit up under braking, and the wind buffets you at speed. Press V to hide the visor frame.</div>
+    <div class="tip" style="margin-top:10px"><b>Split times:</b> in a time trial each lap is split into sectors (three on a circuit; on the TT the real timing points at Glen Helen, Ballaugh, Ramsey, the Bungalow and Cronk-ny-Mona). At every split you see your time against the world lap record (or your own best when there's no record or you're offline): purple is faster than the record, green your best yet, amber slower. The results show your best lap sector by sector, and where the most time is.</div>
+    <div class="tip" style="margin-top:10px"><b>Telemetry and brake boards:</b> after a time trial on a circuit, the results show your best lap's speed trace over the world record's, with the time gap underneath and the corners where you lost the most. Out on track, the 300, 200 and 100 boards count down to every big braking zone.</div>
+    <div class="tip" style="margin-top:10px"><b>Sidecars:</b> pick the Sidecar F2 600 in the Garage (Road tab) and the whole field races outfits, TT-style. A sidecar doesn't lean: your passenger throws his weight out over the chair wheel in left-handers and over the back in right-handers. It sticks like glue in the corners but tops out at about 152 mph, and it won't wheelie.</div>
+    <div class="tip" style="margin-top:10px"><b>Rider &amp; Helmet:</b> on the main menu, pick your race number, your bike's colours, your leathers and your helmet colours and design. A turning preview shows the result, and your look goes on your bike in every mode.</div>
+    <div class="tip" style="margin-top:10px"><b>Photo mode:</b> in any replay, press 📷 Photo. The replay pauses and you can drag to move the camera around the bike, scroll or pinch to zoom, set the lens and tilt, pick a look (Vivid, B&amp;W, Vintage, Cool) and add focus blur, then save the picture.</div>
+    <div class="tip" style="margin-top:10px"><b>Daily challenge:</b> every day there is one new challenge for everyone: a track, a stock bike (no garage upgrades, so it is fair) and the weather. Ride it as often as you like; your best time of the day goes on that day's world board. A new one starts at midnight UTC.</div>
+    <div class="tip" style="margin-top:10px"><b>Championship:</b> a ten-round British season, from Oulton Park to the Brands Hatch GP finale. Each weekend starts with qualifying: set your fastest valid lap and that decides your grid slot against the other riders' times (skip it and you start from the back). Points go 25-20-16-13-11-10-9-8, the weather is forecast per round, and your rival is the rider just ahead of you in the table. He raises his game against you. Win the title for a big credits bonus.</div>
+    <div class="tip" style="margin-top:10px"><b>Flags and track limits:</b> when a rider goes down, the marshals wave yellow (double waved at the post nearest the crash) and show green once you're past. Overtaking a rider under yellow flags costs a 2-second penalty. On circuits, both tyres past the kerb is a track-limits offence: in a time trial the lap is invalid and the run isn't counted; in a race you get three warnings, then 2 seconds each time.</div>
+    <div class="tip" style="margin-top:10px"><b>Racing line (L):</b> on the circuits the line is the minimum-curvature line: wide on the entry, clip the apex, out to the edge on the exit, using the track out to the kerbs. Green is throttle, yellow is lift, red is brake.</div>
+    <div class="tip" style="margin-top:10px"><b>Replays:</b> after a time trial, tap Watch replay to see your best lap of the session; if you set a world lap record you can watch your record lap. On the track screen and the world leaderboards, 🎬 plays back anyone's saved lap. The Director cuts between cameras like a TV broadcast: trackside cameras with long lenses at the corners, drones, a helicopter, tracking shots, the tail, front and tank cams, a fly-by on the straights and your helmet cam, finishing low at the line in slow motion. Or pick one camera yourself. Keys: Space pause · ← → skip 5 s · C / X next or previous camera · 1–5 or R speed · Esc exit. Controller: A pause, B exit, LB/RB camera, d-pad skip, Y speed.</div>
+    <div class="tip" style="margin-top:10px"><b>Grip and rider aids:</b> lean hard and open the throttle and the rear will slide; let it slide too far and you lowside, snap the throttle shut while sideways and you highside. You can trail-brake: keep braking as you lean into a corner and the bike holds most of its lean, sharing grip between turning and stopping, so it slows a little less hard than upright. On Low or High aids the ABS stops the front tucking; with aids off, a big handful of brake at full lean tucks the front. In the dry, full throttle in low gears pulls a wheelie (ease off or you loop it); in the wet the rear just spins. Rider aids (Settings) catch most of this: High, Low (default) or Off. The yellow TC light shows when they step in.</div>
+    <div class="tip" style="margin-top:10px"><b>Tyres:</b> the two bars by the speedo are your front and rear tyre temperatures. Blue is cold, with less grip, so take the first lap steady while they come in. Green is the working window (about 85–110°C in the dry, lower on wets). Amber and red are overheating: sliding and spinning the rear cooks it, and grip fades. Tyres wear as the race goes on, faster if you slide them. Turn it off in Settings if you prefer.</div>
+    <div class="tip" style="margin-top:10px"><b>Weather:</b> pick it on the track screen before a race. Rain and snow mean less grip (brake earlier), fog hides the track ahead, and wind gusts push you sideways, hardest in the air. The computer riders slow down too.</div>
+    <div class="tip" style="margin-top:10px"><b>Racing line:</b> switch it on in Settings (or press L). Faint dots show the fastest line: <span style="color:#3ee07a">green</span> = full throttle, <span style="color:#f2c200">amber</span> = ease off through the corner, <span style="color:#ff3b3b">red</span> = brake.</div>
+    <div class="tip" style="margin-top:10px"><b>Online Race:</b> one rider taps Create race and shares the 4-letter code; friends tap Join race and type it in. Up to 8 riders, and empty grid spots can be computer riders. Your Time Trial results also go on the world leaderboards, where you can race anyone's ghost. Times are kept separately for the dry, the wet and snow (fog and wind count as dry), so pick the weather on the track screen to see that board. World times belong to your rider name, so they stay put through updates, and if you reinstall or switch phone just use the same name to carry on with them. Knees and elbows touch down at full lean on road bikes.</div>
+    <div class="tip" style="margin-top:10px"><b>Garage:</b> pick your bike for each kind of racing: 125, 250, 400, 600 or 1000 on the road, 125, 250F or 450F for motocross, 250, 400 or 900 scramblers. Small bikes are slower on the straights but lighter, so they corner faster, stop shorter and change direction quicker. Spend credits from racing on tyres, exhausts, brakes and engine work; each bike keeps its own upgrades and you can swap back to any level you own. Dirt bikes choose tyres for the ground instead: Hard-pack, Mud (and any dirt in the rain), Sand paddles, or Studded for snow. With Random weather, a forecast screen lets you change tyres just before the start. Road tyres suit the weather: race slicks are the grippiest in the dry, wets give far more grip in the rain, and studded tyres bite into snow; the track screen warns you if your tyres don't suit the weather. The computer riders ride the same class as you, on stock bikes.</div>
+    <div class="tip" style="margin-top:10px"><b>Isle of Man TT:</b> the full 37.73-mile Mountain Course in one lap, about 18 to 20 minutes. Like the real TT you start alone, ten seconds apart, and race the clock: your position is on corrected time, so a rider you catch on the road may still be ahead of you. The North West 200 is the full 8.97-mile Triangle, mass start.</div>
+    <div class="tip" style="margin-top:10px"><b>Bend warnings:</b> a small arrow at the top of the screen calls the next bend like a rally co-driver: 6 is a fast kink down to 1 (very tight), then hairpin, with the distance to it. Amber and red arrows mean real braking. "› L4" means another bend follows straight after. On Real Circuits it shows the corner's name too. Turn it off in Settings.</div>
+    <div class="tip" style="margin-top:10px">Hitting barriers at a steep angle, animals, people or traffic will throw you off. Land jumps with the bike matching the slope. Finish in the top 3 to unlock the next round.</div>
+    <div class="credits">Brands Hatch, Cadwell Park, Donington Park, Silverstone, Oulton Park, Snetterton, Thruxton, Knockhill, Castle Combe and Pembrey are surveyed (Knockhill heights: Scottish Government LiDAR, Scottish Remote Sensing Portal, Open Government Licence v3): layout &copy; OpenStreetMap contributors (ODbL), heights, widths, ground and trees from the Environment Agency LIDAR Composite DTM (&copy; Environment Agency 2022, Open Government Licence v3.0), prepared by Wreckfest-RealCircuits (MIT). Real-circuit outlines: Silverstone from the TUM racetrack database (OpenStreetMap data, LGPL-3.0); Mugello and Losail from bacinger/f1-circuits (MIT). Isle of Man TT Mountain Course: full 37.73-mile road line from OpenStreetMap relation 188240, &copy; OpenStreetMap contributors (ODbL). The North West 200 is full length, traced from the course map. Other real circuits are traced approximations; the Ulster GP is scaled down.</div>
+    <div class="row"><button class="btn small" id="btnHelpBack" data-back><span>Back</span></button></div>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="flagHud" class="hidden"><span class="fl"></span><span class="tx">YELLOW FLAG · NO OVERTAKING</span></div>
+  <div class="hbox" id="hPos"><span id="posNum">8</span><span id="posSuf">th</span><span id="posOf"> / 8</span></div>
+  <div class="hbox" id="hLap"><div class="l">LAP</div><div id="lapVal">1/3</div></div>
+  <div class="hbox" id="hTime"><div><span>TIME</span><b id="timeVal"></b></div><div><span>BEST</span><b id="bestVal"></b></div><div id="wxLine"><span>WX</span><b id="wxVal"></b><i id="wxArrow">↑</i></div></div>
+  <div id="standings"></div>
+  <div class="hbox" id="ttBox"><div class="l">TIME TRIAL</div><div id="ttDelta"></div><div class="sm"><span>LAST</span><b id="ttLast"></b></div><div class="sm dim" id="ttGhost"></div><div id="ttSplits"></div></div>
+  <div id="spFlash"></div>
+  <canvas id="minimap" width="200" height="200"></canvas>
+  <div class="hbox" id="hSpeed"><div><span id="gearBox"><span id="gearVal">N</span></span><span id="spdVal">0</span><span id="spdUnit">MPH</span></div><div id="rpmWrap"><div id="rpmBar"></div></div><div id="tyreHud" class="hidden"><span class="ty" id="tyF"><i></i><b>F</b><em></em></span><span class="ty" id="tyR"><i></i><b>R</b><em></em></span></div><div id="tcLight">TC</div></div>
+  <div id="hazard"></div>
+  <div id="corner"></div>
+  <div id="ghostNote">Respawning…</div>
+  <div id="keysHint">C camera · L racing line · R respawn · Esc pause · M mute</div>
+</div>
+<div id="replay" class="hidden">
+  <div class="rbar top"></div><div class="rbar bot"></div>
+  <div id="rpBug"><i></i>REPLAY</div>
+  <div id="rpTitle"></div>
+  <div id="rpClock"><b id="rpTime">0:00.000</b><span id="rpDur"></span><div id="rpSlow">SLOW MOTION</div></div>
+  <div id="rpCam"></div>
+  <div id="rpSpeed"><span id="rpGear">1</span><b id="rpSpd">0</b><small id="rpUnit">MPH</small></div>
+  <div id="rpCtl">
+    <button id="rpBack" title="Back 5 s">⏪</button>
+    <button id="rpPlay" title="Pause / play">⏸</button>
+    <button id="rpFwd" title="Forward 5 s">⏩</button>
+    <input id="rpSeek" type="range" min="0" max="1000" value="0" aria-label="Replay position">
+    <button id="rpRate" title="Playback speed">1×</button>
+    <button id="rpCamBtn" title="Camera">🎥 Director</button>
+    <button id="rpPhoto" title="Photo mode">📷 Photo</button>
+    <button id="rpExit" title="Exit">✕</button>
+  </div>
+  <div id="rpEnd" class="hidden"><button class="btn primary small" id="rpAgain"><span>Watch again</span></button><button class="btn small" id="rpDone"><span>Done</span></button></div>
+</div>
+<div id="photo" class="hidden">
+  <div class="phHint">Drag to move the camera · scroll or pinch to zoom</div>
+  <div class="phBar">
+    <label>Lens <input id="phFov" type="range" min="12" max="100" value="45"></label>
+    <label>Tilt <input id="phRoll" type="range" min="-30" max="30" value="0"></label>
+    <button id="phFilter">🎨 Normal</button>
+    <button id="phBlur">◎ Focus blur off</button>
+    <button id="phSave" class="go">📸 Save photo</button>
+    <button id="phClose">✕</button>
+  </div>
+</div>
+<div id="touch" class="hidden">
+  <button class="tb steer" id="tLeft" data-t="left">&#9664;</button>
+  <button class="tb steer" id="tRight" data-t="right">&#9654;</button>
+  <button class="tb brake" data-t="brake">BRAKE</button>
+  <button class="tb gas" data-t="gas">GAS</button>
+  <div class="tsmall"><button class="ts" data-t="reset" title="Respawn">&#8634;</button><button class="ts" data-t="cam" title="Camera">&#128247;</button><button class="ts" data-t="pause" title="Pause">II</button></div>
+</div>
+<div id="rotate"><div class="rp">&#128241;</div><div>Turn your phone sideways to race</div></div>
+<div id="updBar"></div>
+<div id="msg" class="msg"></div>
+<div id="toast"></div>
+<div id="feed"></div>
