@@ -105389,10 +105389,11 @@ registerProcessor('engine-proc', EngineProc);`,
     if (c > 0) { const prev = dailyRound(c - 1)[n - 1]; if (a[0] === prev || twinOf(a[0]) === $1[prev].id) [a[0], a[1]] = [a[1], a[0]]; }
     return a[k];
   }
-  function X4() {
-    let s = new Date(),
+  function X4(day, at) {
+    let s = day || at || new Date(),
       e = "daily-" + s.toISOString().slice(0, 10).replace(/-/g, "");
     if (Fs && Fs.key === e) return Fs;
+    if (day) { const keep = Fs; Fs = null; const d = X4(null, s); Fs = keep; return d; }
     let t = 2166136261;
     for (let c of e) t = Math.imul(t ^ c.charCodeAt(0), 16777619);
     let n = m2(t >>> 0),
@@ -105405,13 +105406,37 @@ registerProcessor('engine-proc', EngineProc);`,
       o = t6[r.bike][Math.floor(n() * t6[r.bike].length)],
       a = n(),
       l = a < 0.65 ? "clear" : a < 0.85 ? "rain" : a < 0.93 ? "wind" : "fog";
-    return (Fs = { key: e, ti: i, track: r.id, cls: o.id, clsName: o.full, wx: l, date: s.toISOString().slice(0, 10) });
+    const def = { key: e, ti: i, track: r.id, cls: o.id, clsName: o.full, wx: l, date: s.toISOString().slice(0, 10) };
+    return at ? def : (Fs = def);
+  }
+  // Daily results that never reached the server (no signal, or the name not yet confirmed on a new phone) are posted
+  // later, for up to 7 days, so a change of phone or a sign-in doesn't break anyone's streak.
+  let flushingDaily = !1;
+  function flushDaily() {
+    if (flushingDaily || !t3.ready || !e1.daily) return Promise.resolve(0);
+    e1.dailyPosted = e1.dailyPosted || {};
+    const now = Date.now(), todo = [];
+    for (let d = 0; d < 7; d++) {
+      const day = new Date(now - d * 864e5), key = "daily-" + day.toISOString().slice(0, 10).replace(/-/g, ""), r = e1.daily[key];
+      if (r && r.t && !e1.dailyPosted[key]) todo.push([key, day, r]);
+    }
+    if (!todo.length) return Promise.resolve(0);
+    flushingDaily = !0;
+    let sent = 0;
+    return todo.reduce((p, [key, day, r]) => p.then(() => {
+      const def = X4(day);
+      if (def.key !== key) return;
+      return Y8({ track: def.track, name: U3(), total: r.t, bestLap: r.l || r.t, ghost: null, bike: def.clsName, cond: key })
+        .then(() => { e1.dailyPosted[key] = 1; sent++; })
+        .catch(() => {});
+    }), Promise.resolve()).then(() => { flushingDaily = !1; sent && O2(); return sent; });
   }
   var et = () => {
     let s = X4();
     return ((e1.daily = e1.daily || {}), e1.daily[s.key] || null);
   };
   function Jc() {
+    flushDaily().then((n) => { n && N1 === "menu" && !H("daily").classList.contains("hidden") && Mc(U3(), X4().key).then((r) => { r != null && rr(H("dyStreak"), Math.max(r, sr()), !!et()); }); });
     let s = X4(),
       e = $1[s.ti],
       t = w4[s.wx] || { icon: "\u2600\uFE0F", label: "Clear" },
@@ -105598,6 +105623,7 @@ registerProcessor('engine-proc', EngineProc);`,
               cond: s.key,
             })
               .then((u) => {
+                ((e1.dailyPosted = e1.dailyPosted || {}), (e1.dailyPosted[s.key] = 1), O2());
                 u && (H("drNote").innerHTML += `<div>\u{1F30D} Today's world ranking: <b>${Z3(u.rank)}</b></div>`);
               })
               .then(
@@ -105610,7 +105636,7 @@ registerProcessor('engine-proc', EngineProc);`,
               );
           })
           .catch((l) => {
-            H("drNote").innerHTML += `<div class="dim">Could not post online: ${y2(l.message)}</div>`;
+            H("drNote").innerHTML += `<div class="dim">Could not post online: ${y2(l.message)}. Your time is saved on this phone and will be posted (keeping your streak) once you're online${/name/i.test(l.message || "") ? " and your name is confirmed with its code" : ""}.</div>`;
           }));
   }
   var zs = { armed: !1 };
@@ -106010,7 +106036,8 @@ registerProcessor('engine-proc', EngineProc);`,
           (H("nmErr").textContent = ""),
           H("nmRecover").classList.add("hidden"),
           (H("nmCode").value = ""),
-          a2(`Welcome back, ${e1.lastName}! Your name and times are on this phone now.`));
+          a2(`Welcome back, ${e1.lastName}! Your name and times are on this phone now.`),
+          setTimeout(() => flushDaily(), 500));
         let n = p6;
         ((p6 = null), n ? n() : t2(mt));
         return;
@@ -106633,7 +106660,8 @@ registerProcessor('engine-proc', EngineProc);`,
       N1 === "race" && B0(t),
       g4 ? g4.render() : S4.render(H2, P2));
   }
-  window.__game = { openDailyLeague, openDaily: () => Jc(),
+  setTimeout(() => flushDaily(), 8e3);
+  window.__game = { flushDaily, X4, openDailyLeague, openDaily: () => Jc(),
     audio: c2,
     checkObjects: (s) => {
       let e = $1[s],
